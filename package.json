@@ -1,12 +1,19 @@
 {
-  "name": "litha-coffee-loading",
-  "version": "0.1.0",
+  "name": "@marimar-darkbyte/litha-coffee-loading",
+  "version": "1.0.0",
   "description": "Loader modal : une machine Litha Espresso remplit un verre de café.",
   "type": "module",
   "main": "src/index.js",
   "exports": "./src/index.js",
-  "files": ["src"],
-  "keywords": ["loader", "coffee", "modal", "litha"],
+  "files": [
+    "src"
+  ],
+  "keywords": [
+    "loader",
+    "coffee",
+    "modal",
+    "litha"
+  ],
   "scripts": {
     "test": "vitest run"
   },
@@ -25,6 +32,10 @@
   "homepage": "https://github.com/syllawaranka15-gif/defi-3-darkbyte#readme",
   "author": "DarkByte",
   "sideEffects": false,
-  "engines": { "node": ">=18" },
-  "publishConfig": { "access": "public" }
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

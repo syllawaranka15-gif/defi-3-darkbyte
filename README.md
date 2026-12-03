@@ -15,13 +15,13 @@ Un loader modal en **JavaScript pur** : pendant que votre application charge, un
 ## Installation
 
 ```bash
-npm install litha-coffee-loading
+npm install @marimar-darkbyte/litha-coffee-loading
 ```
 
 ## Utilisation rapide
 
 ```js
-import { CoffeeLoader } from "litha-coffee-loading";
+import { CoffeeLoader } from "@marimar-darkbyte/litha-coffee-loading";
 
 const loader = new CoffeeLoader({
   drink: "cappuccino",
@@ -128,7 +128,7 @@ Le composant est indépendant de tout framework : il s'utilise tel quel dans Rea
 ```jsx
 // Exemple React
 import { useEffect } from "react";
-import { CoffeeLoader } from "litha-coffee-loading";
+import { CoffeeLoader } from "@marimar-darkbyte/litha-coffee-loading";
 
 function Page() {
   useEffect(() => {

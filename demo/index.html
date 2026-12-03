@@ -51,7 +51,7 @@
             <h2 class="h4">Installation</h2>
             <p>Installez le package depuis npm :</p>
             <div class="input-group">
-              <code id="demo-install-command" class="form-control demo-code d-flex align-items-center">npm install litha-coffee-loading</code>
+              <code id="demo-install-command" class="form-control demo-code d-flex align-items-center">npm install @marimar-darkbyte/litha-coffee-loading</code>
               <button id="demo-copy" class="btn btn-outline-secondary" type="button">Copier</button>
             </div>
             <span id="demo-copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
@@ -98,7 +98,7 @@
         <section id="utilisation-code" class="demo-section card shadow-sm mb-4">
           <div class="card-body">
             <h2 class="h4">Exemple</h2>
-            <pre class="p-3 rounded demo-code mb-0"><code>import { CoffeeLoader } from "litha-coffee-loading";
+            <pre class="p-3 rounded demo-code mb-0"><code>import { CoffeeLoader } from "@marimar-darkbyte/litha-coffee-loading";
 
 const loader = new CoffeeLoader({ drink: "cappuccino" });
 loader.start();
@@ -219,7 +219,7 @@ loader.stop();</code></pre>
     });
     copyButton.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText("npm install litha-coffee-loading");
+        await navigator.clipboard.writeText("npm install @marimar-darkbyte/litha-coffee-loading");
         copyStatus.textContent = "Commande copiée.";
         copyButton.textContent = "Copié !";
       } catch {
