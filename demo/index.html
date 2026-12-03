@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Litha Coffee Loading — Démonstration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #FEF6EC; color: #333333; }
+    a { color: #165C2E; }
+    .demo-sidebar { min-height: 100vh; background: #fff; border-right: 1px solid #e3d6c6; }
+    .demo-brand { color: #006638; }
+    .demo-sidebar .nav-link { color: #165C2E; }
+    .demo-sidebar .nav-link:hover, .demo-sidebar .nav-link:focus-visible {
+      background: #165C2E; color: #fff;
+    }
+    .btn-primary {
+      --bs-btn-bg: #165C2E; --bs-btn-border-color: #165C2E;
+      --bs-btn-hover-bg: #006638; --bs-btn-hover-border-color: #006638;
+      --bs-btn-active-bg: #006638; --bs-btn-active-border-color: #006638;
+    }
+    .demo-section { scroll-margin-top: 1rem; }
+    .demo-swatch { width: 2.8rem; height: 2.5rem; padding: .2rem; }
+    .demo-code { background: #000A0A; color: #fff; }
+    @media (max-width: 767.98px) { .demo-sidebar { min-height: auto; border-right: 0; border-bottom: 1px solid #eadfd1; } }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <aside class="col-md-3 col-lg-2 p-3 demo-sidebar">
+        <a class="d-block mb-3 fs-5 fw-bold text-decoration-none demo-brand" href="#accueil">Litha Coffee Loading</a>
+        <nav class="nav nav-pills flex-md-column gap-1" aria-label="Navigation de la documentation">
+          <a class="nav-link" href="#installation">Installation</a>
+          <a class="nav-link" href="#utilisation">Utilisation</a>
+          <a class="nav-link" href="#options">Options</a>
+          <a class="nav-link" href="#methodes">Méthodes</a>
+          <a class="nav-link" href="#accessibilite">Accessibilité</a>
+        </nav>
+      </aside>
+
+      <main class="col-md-9 col-lg-10 px-4 px-lg-5 py-4">
+        <header id="accueil" class="demo-section mb-4">
+          <p class="text-uppercase small fw-semibold demo-brand mb-1">Nuit de l'Info · Litha Espresso Chartres</p>
+          <h1 class="display-5 fw-bold">Un chargement avec l'arôme du café.</h1>
+          <p class="lead">Composant JavaScript pur : la machine se met en route, le café coule et le verre se remplit.</p>
+        </header>
+
+        <section id="installation" class="demo-section card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="h4">Installation</h2>
+            <p>Installez le package depuis npm :</p>
+            <div class="input-group">
+              <code id="demo-install-command" class="form-control demo-code d-flex align-items-center">npm install litha-coffee-loading</code>
+              <button id="demo-copy" class="btn btn-outline-secondary" type="button">Copier</button>
+            </div>
+            <span id="demo-copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <section id="utilisation" class="demo-section card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="h4">Essayez le loader</h2>
+            <p>Choisissez une boisson et ajustez la progression pour voir le verre se remplir.</p>
+            <div class="row g-3 align-items-end">
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="demo-drink">Boisson</label>
+                <select id="demo-drink" class="form-select">
+                  <option value="espresso">Espresso</option>
+                  <option value="long">Café long</option>
+                  <option value="cappuccino">Cappuccino</option>
+                </select>
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="demo-coffee">Couleur du café</label>
+                <input id="demo-coffee" class="form-control form-control-color demo-swatch" type="color" value="#6f3e25">
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="demo-accent">Couleur d'accent</label>
+                <input id="demo-accent" class="form-control form-control-color demo-swatch" type="color" value="#165c2e">
+              </div>
+              <div class="col-sm-6 col-lg-3">
+                <button id="demo-launch" class="btn btn-primary w-100" type="button">Lancer le loader</button>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="demo-progress">Progression : <output id="demo-progress-value">0 %</output></label>
+                <input id="demo-progress" class="form-range" type="range" min="0" max="100" value="0">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-2">
+                <button id="demo-error" class="btn btn-outline-danger" type="button">Simuler une erreur</button>
+                <button id="demo-timeout" class="btn btn-outline-secondary" type="button">Simuler un timeout</button>
+                <button id="demo-offline" class="btn btn-outline-secondary" type="button">Simuler hors ligne</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="utilisation-code" class="demo-section card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="h4">Exemple</h2>
+            <pre class="p-3 rounded demo-code mb-0"><code>import { CoffeeLoader } from "litha-coffee-loading";
+
+const loader = new CoffeeLoader({ drink: "cappuccino" });
+loader.start();
+loader.setProgress(60);
+loader.stop();</code></pre>
+          </div>
+        </section>
+
+        <section id="options" class="demo-section card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="h4">Options</h2>
+            <div class="table-responsive">
+              <table class="table table-striped align-middle mb-0">
+                <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Défaut</th><th scope="col">Description</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>message</code></th><td>string</td><td>Préparation…</td><td>Message initial du statut.</td></tr>
+                  <tr><th scope="row"><code>doneMessage</code></th><td>string</td><td>Café prêt ☕</td><td>Message affiché à la fin.</td></tr>
+                  <tr><th scope="row"><code>color</code></th><td>string</td><td>#6f3e25</td><td>Couleur du café.</td></tr>
+                  <tr><th scope="row"><code>accentColor</code></th><td>string</td><td>#165C2E</td><td>Couleur d'accent de la machine.</td></tr>
+                  <tr><th scope="row"><code>machineColor</code></th><td>string</td><td>#006638</td><td>Couleur du corps de la machine.</td></tr>
+                  <tr><th scope="row"><code>backgroundColor</code></th><td>string</td><td>#FEF6EC</td><td>Couleur de fond de la modale.</td></tr>
+                  <tr><th scope="row"><code>textColor</code></th><td>string</td><td>#333333</td><td>Couleur du texte de la modale.</td></tr>
+                  <tr><th scope="row"><code>drink</code></th><td>string</td><td>espresso</td><td>espresso, long ou cappuccino.</td></tr>
+                  <tr><th scope="row"><code>funnyMessages</code></th><td>boolean</td><td>false</td><td>Fait tourner des messages pendant l'attente.</td></tr>
+                  <tr><th scope="row"><code>messages</code></th><td>string[]</td><td>Messages intégrés</td><td>Messages personnalisés si funnyMessages est activé.</td></tr>
+                  <tr><th scope="row"><code>closeDelay</code></th><td>number</td><td>900</td><td>Délai en ms avant la fermeture après stop().</td></tr>
+                  <tr><th scope="row"><code>timeout</code></th><td>number</td><td>15000</td><td>Délai d'attente en ms, ou 0 pour le désactiver.</td></tr>
+                  <tr><th scope="row"><code>cancellable</code></th><td>boolean</td><td>false</td><td>Affiche Annuler et autorise Échap.</td></tr>
+                  <tr><th scope="row"><code>errorMessage</code></th><td>string</td><td>Message drôle aléatoire</td><td>Message d'erreur par défaut.</td></tr>
+                  <tr><th scope="row"><code>slowMessage</code></th><td>string</td><td>Ça prend plus de temps que prévu…</td><td>Message à 70 % du timeout.</td></tr>
+                  <tr><th scope="row"><code>offlineMessage</code></th><td>string</td><td>Connexion internet indisponible.</td><td>Message affiché hors ligne.</td></tr>
+                  <tr><th scope="row"><code>errorMessages</code></th><td>string[]</td><td>Messages intégrés</td><td>Messages drôles aléatoires en cas d'erreur.</td></tr>
+                  <tr><th scope="row"><code>onRetry</code></th><td>function</td><td>—</td><td>Appelé lors d'une nouvelle tentative.</td></tr>
+                  <tr><th scope="row"><code>onCancel</code></th><td>function</td><td>—</td><td>Appelé lors d'une annulation.</td></tr>
+                  <tr><th scope="row"><code>onError</code></th><td>function</td><td>—</td><td>Reçoit l'erreur à chaque passage en état d'erreur.</td></tr>
+                  <tr><th scope="row"><code>closeOnError</code></th><td>boolean</td><td>false</td><td>Ferme la modale après closeDelay en cas d'erreur.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="methodes" class="demo-section card shadow-sm mb-4">
+          <div class="card-body">
+            <h2 class="h4">Méthodes</h2>
+            <ul class="mb-0">
+              <li><code>start()</code> ouvre la modale en mode indéterminé.</li>
+              <li><code>setProgress(n)</code> passe en mode déterminé, avec une valeur bornée entre 0 et 100.</li>
+              <li><code>stop()</code> remplit le verre, annonce que le café est prêt et ferme la modale.</li>
+              <li><code>error(message?)</code> affiche une erreur et propose une nouvelle tentative.</li>
+              <li><code>retry()</code> remet la progression à zéro et relance le chargement.</li>
+              <li><code>track(promise)</code> suit une promesse, puis termine ou affiche et relance son erreur.</li>
+              <li><code>destroy()</code> retire la modale et nettoie les minuteries.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="accessibilite" class="demo-section card shadow-sm mb-5">
+          <div class="card-body">
+            <h2 class="h4">Accessibilité</h2>
+            <p class="mb-0">La boîte de dialogue est annoncée aux technologies d'assistance, la progression est exposée sémantiquement, le focus est piégé puis restitué. En erreur, un message d'alerte accompagné d'une icône et le bouton de nouvelle tentative reçoivent le focus. Les animations sont réduites selon la préférence système.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { CoffeeLoader } from "../src/index.js";
+
+    const launchButton = document.querySelector("#demo-launch");
+    const progressInput = document.querySelector("#demo-progress");
+    const progressValue = document.querySelector("#demo-progress-value");
+    const drinkInput = document.querySelector("#demo-drink");
+    const coffeeInput = document.querySelector("#demo-coffee");
+    const accentInput = document.querySelector("#demo-accent");
+    const copyButton = document.querySelector("#demo-copy");
+    const copyStatus = document.querySelector("#demo-copy-status");
+    const errorButton = document.querySelector("#demo-error");
+    const timeoutButton = document.querySelector("#demo-timeout");
+    const offlineButton = document.querySelector("#demo-offline");
+    let loader;
+
+    function createLoader(overrides = {}) {
+      if (loader) loader.destroy();
+      loader = new CoffeeLoader({
+        drink: drinkInput.value,
+        color: coffeeInput.value,
+        accentColor: accentInput.value,
+        funnyMessages: true,
+        cancellable: true,
+        ...overrides,
+      });
+    }
+
+    createLoader();
+    launchButton.addEventListener("click", () => loader.start());
+    progressInput.addEventListener("input", () => {
+      const progress = Number(progressInput.value);
+      progressValue.textContent = `${progress} %`;
+      loader.setProgress(progress);
+    });
+    [drinkInput, coffeeInput, accentInput].forEach((input) => {
+      input.addEventListener("change", createLoader);
+    });
+    errorButton.addEventListener("click", () => {
+      createLoader({ timeout: 0 });
+      loader.start().error("Panne de démonstration : le café fait grève !");
+    });
+    timeoutButton.addEventListener("click", () => {
+      createLoader({ timeout: 2400 });
+      loader.start();
+    });
+    offlineButton.addEventListener("click", () => {
+      createLoader({ timeout: 0 });
+      loader.start();
+      window.dispatchEvent(new Event("offline"));
+    });
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("npm install litha-coffee-loading");
+        copyStatus.textContent = "Commande copiée.";
+        copyButton.textContent = "Copié !";
+      } catch {
+        copyStatus.textContent = "Copie impossible dans ce navigateur.";
+      }
+    });
+  </script>
+</body>
+</html>
