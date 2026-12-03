@@ -9,6 +9,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("fait tourner un seul message accessible toutes les trois secondes", () => {
+  vi.useFakeTimers();
+  const loader = new CoffeeLoader({
+    message: "Démarrage…",
+    funnyMessages: true,
+    messages: ["Premier message", "Deuxième message"],
+    timeout: 0,
+  });
+
+  loader.start();
+
+  const status = document.querySelector(".lcl-status");
+  expect(status.getAttribute("aria-live")).toBe("polite");
+  expect(status.textContent).toBe("Démarrage…");
+  vi.advanceTimersByTime(2999);
+  expect(status.textContent).toBe("Démarrage…");
+  vi.advanceTimersByTime(1);
+  expect(status.textContent).toBe("Premier message");
+  vi.advanceTimersByTime(3000);
+  expect(status.textContent).toBe("Deuxième message");
+  loader.destroy();
+});
+
 describe("CoffeeLoader", () => {
   it("crée une modale accessible au démarrage", () => {
     const loader = new CoffeeLoader();
@@ -16,14 +39,22 @@ describe("CoffeeLoader", () => {
     loader.start();
 
     expect(document.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
+    expect(document.querySelector(".lcl-backdrop > .lcl-modal")).not.toBeNull();
     expect(document.querySelector('[role="status"]')).not.toBeNull();
     expect(document.querySelector('[role="progressbar"]').hasAttribute("aria-valuenow")).toBe(false);
     expect(document.querySelector(".lcl-visual")).not.toBeNull();
+    expect(document.querySelector(".lcl-visual").getAttribute("viewBox")).toBe("0 0 280 220");
+    expect(document.querySelectorAll(".lcl-machine-body")).toHaveLength(1);
+    expect(document.querySelectorAll(".lcl-drop")).toHaveLength(2);
+    expect(document.querySelectorAll(".lcl-steam-line")).toHaveLength(3);
+    expect(document.querySelector(".lcl-coffee-level").contains(document.querySelector(".lcl-crema-wave"))).toBe(false);
+    expect(document.querySelectorAll(".lcl-msg-item")).toHaveLength(0);
     expect(document.querySelector("#lcl-style")).not.toBeNull();
     expect(document.querySelector('[role="dialog"]').style.getPropertyValue("--lcl-machine")).toBe("#006638");
     expect(document.querySelector('[role="dialog"]').style.getPropertyValue("--lcl-accent")).toBe("#165C2E");
     expect(document.querySelector('[role="dialog"]').style.getPropertyValue("--lcl-bg")).toBe("#FEF6EC");
     expect(document.querySelector('[role="dialog"]').style.getPropertyValue("--lcl-text")).toBe("#333333");
+    expect(document.querySelector('[role="dialog"]').style.getPropertyValue("--lcl-cream")).toBe("#E6C18A");
     loader.destroy();
   });
 
@@ -33,9 +64,19 @@ describe("CoffeeLoader", () => {
 
     const progress = document.querySelector('[role="progressbar"]');
     expect(progress.getAttribute("aria-valuenow")).toBe("100");
+    expect(loader.dialog.classList.contains("lcl-modal--done")).toBe(true);
+    expect(loader.dialog.style.getPropertyValue("--lcl-progress")).toBe("1");
+    expect(loader.dialog.style.getPropertyValue("--lcl-fall")).toBe("21px");
+    expect(loader.dialog.style.getPropertyValue("--lcl-ripple-y")).toBe("-32px");
+    expect(loader.dialog.style.getPropertyValue("--lcl-crema-y")).toBe("0px");
 
     loader.setProgress(-20);
     expect(progress.getAttribute("aria-valuenow")).toBe("0");
+    expect(loader.dialog.classList.contains("lcl-modal--loading")).toBe(true);
+    expect(loader.dialog.style.getPropertyValue("--lcl-progress")).toBe("0");
+    expect(loader.dialog.style.getPropertyValue("--lcl-fall")).toBe("53px");
+    expect(loader.dialog.style.getPropertyValue("--lcl-ripple-y")).toBe("0px");
+    expect(loader.dialog.style.getPropertyValue("--lcl-crema-y")).toBe("32px");
     loader.destroy();
   });
 
@@ -47,7 +88,16 @@ describe("CoffeeLoader", () => {
     expect(document.querySelector('[role="status"]').textContent).toBe("Café prêt ☕");
     expect(document.querySelector('[role="progressbar"]').getAttribute("aria-valuenow")).toBe("100");
 
-    vi.advanceTimersByTime(230);
+    vi.advanceTimersByTime(290);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+    const defaultDelayLoader = new CoffeeLoader({ timeout: 0 });
+    defaultDelayLoader.start().stop();
+    vi.advanceTimersByTime(1799);
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(defaultDelayLoader.dialog.classList.contains("lcl-modal--closing")).toBe(true);
+    vi.advanceTimersByTime(280);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
@@ -77,6 +127,11 @@ describe("CoffeeLoader", () => {
       accentColor: "#234567",
       backgroundColor: "#345678",
       textColor: "#456789",
+      okColor: "#56789A",
+      warmColor: "#6789AB",
+      warmGlowColor: "#789ABC",
+      errorColor: "#89ABCD",
+      textMutedColor: "#9ABCDE",
     });
 
     loader.start();
@@ -85,6 +140,11 @@ describe("CoffeeLoader", () => {
     expect(loader.dialog.style.getPropertyValue("--lcl-accent")).toBe("#234567");
     expect(loader.dialog.style.getPropertyValue("--lcl-bg")).toBe("#345678");
     expect(loader.dialog.style.getPropertyValue("--lcl-text")).toBe("#456789");
+    expect(loader.dialog.style.getPropertyValue("--lcl-ok")).toBe("#56789A");
+    expect(loader.dialog.style.getPropertyValue("--lcl-warm")).toBe("#6789AB");
+    expect(loader.dialog.style.getPropertyValue("--lcl-warm-glow")).toBe("#789ABC");
+    expect(loader.dialog.style.getPropertyValue("--lcl-error")).toBe("#89ABCD");
+    expect(loader.dialog.style.getPropertyValue("--lcl-text-muted")).toBe("#9ABCDE");
     loader.destroy();
   });
 
@@ -99,9 +159,11 @@ describe("CoffeeLoader", () => {
     expect(alert).not.toBeNull();
     expect(alert.textContent).toContain(message);
     expect(alert.querySelector("img")).toBeNull();
-    expect(alert.querySelector(".lcl-error-icon").textContent).toBe("⚠");
+    expect(alert.querySelectorAll(".lcl-error-icon path")).toHaveLength(2);
     expect(document.activeElement).toBe(loader.retryButton);
     expect(loader.dialog.classList.contains("lcl-error")).toBe(true);
+    expect(loader.dialog.classList.contains("lcl-modal--error")).toBe(true);
+    expect(document.querySelector('[role="progressbar"]').getAttribute("aria-valuenow")).toBe("35");
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message }));
     loader.destroy();
   });
@@ -188,7 +250,7 @@ describe("CoffeeLoader", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[role="status"]').textContent).not.toContain("Café prêt");
 
-    vi.advanceTimersByTime(221);
+    vi.advanceTimersByTime(281);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
@@ -222,7 +284,7 @@ describe("CoffeeLoader", () => {
 
     expect(onError).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(230);
+    vi.advanceTimersByTime(290);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
   });

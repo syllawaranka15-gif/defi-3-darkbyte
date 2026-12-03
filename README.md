@@ -90,13 +90,18 @@ try {
 | `drink` | `string` | `espresso` | `espresso`, `long` ou `cappuccino` |
 | `funnyMessages` | `boolean` | `false` | Active la rotation des messages d'attente |
 | `messages` | `string[]` | Messages intégrés | Messages personnalisés (avec `funnyMessages`) |
-| `closeDelay` | `number` | `900` | Délai (ms) avant la fermeture après `stop()` |
+| `closeDelay` | `number` | `1800` | Délai (ms) avant la fermeture après `stop()` |
 | `color` | `string` | `#6f3e25` | Couleur du café |
 | `creamColor` | `string` | voir `src/index.js` | Couleur de la crème |
 | `accentColor` | `string` | `#165C2E` | Couleur d'accent de la machine |
 | `machineColor` | `string` | `#006638` | Couleur du corps de la machine |
 | `backgroundColor` | `string` | `#FEF6EC` | Couleur de fond de la modale |
 | `textColor` | `string` | `#333333` | Couleur du texte |
+| `okColor` | `string` | `#2E9E5B` | Couleur de l'état terminé |
+| `warmColor` | `string` | `#C44D0E` | Couleur chaude des boutons |
+| `warmGlowColor` | `string` | `#F27A24` | Couleur lumineuse du voyant |
+| `errorColor` | `string` | `#C62828` | Couleur de l'état d'erreur |
+| `textMutedColor` | `string` | `#5C4F42` | Couleur du texte secondaire |
 | `timeout` | `number` | `15000` | Délai sans progression avant erreur (`0` désactive) |
 | `cancellable` | `boolean` | `false` | Affiche « Annuler » et active Échap |
 | `errorMessage` | `string` | Message humoristique aléatoire | Message d'erreur par défaut |
