@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CoffeeLoader } from "../src/index.js";
+import { createProgressSimulation } from "../demo/simulation.js";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -110,6 +111,18 @@ describe("CoffeeLoader", () => {
     loader.destroy();
   });
 
+  it("désactive le timeout par défaut", () => {
+    vi.useFakeTimers();
+    const loader = new CoffeeLoader();
+
+    loader.start();
+    vi.advanceTimersByTime(20000);
+
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    loader.destroy();
+  });
+
   it("tolère setProgress et stop avant start", () => {
     const loader = new CoffeeLoader();
 
@@ -165,6 +178,65 @@ describe("CoffeeLoader", () => {
     expect(loader.dialog.classList.contains("lcl-modal--error")).toBe(true);
     expect(document.querySelector('[role="progressbar"]').getAttribute("aria-valuenow")).toBe("35");
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message }));
+    loader.destroy();
+  });
+
+  it("conserve l'erreur jusqu'à retry malgré start, setProgress et stop", () => {
+    const loader = new CoffeeLoader({ timeout: 0 });
+
+    loader.start().error("Erreur persistante");
+    window.dispatchEvent(new Event("online"));
+    loader.setProgress(90).start().stop();
+
+    expect(loader.dialog.classList.contains("lcl-modal--error")).toBe(true);
+    expect(loader.progress).toBe(35);
+    expect(document.querySelector('[role="alert"]').textContent).toContain("Erreur persistante");
+
+    loader.retry();
+
+    expect(loader.dialog.classList.contains("lcl-modal--loading")).toBe(true);
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(document.querySelector('[role="status"]')).not.toBeNull();
+    loader.destroy();
+  });
+
+  it("annule les timers de simulation de démo à l'apparition d'une erreur", () => {
+    vi.useFakeTimers();
+    let simulation;
+    const loader = new CoffeeLoader({
+      timeout: 0,
+      onError: () => simulation.cancel(),
+    });
+    const setInterval = vi.spyOn(window, "setInterval");
+    const setTimeout = vi.spyOn(window, "setTimeout");
+    const clearInterval = vi.spyOn(window, "clearInterval");
+    const clearTimeout = vi.spyOn(window, "clearTimeout");
+    const setProgress = vi.fn((progress) => loader.setProgress(progress));
+    const stop = vi.fn(() => loader.stop());
+    simulation = createProgressSimulation({
+      setProgress,
+      stop,
+      onProgress: vi.fn(),
+    });
+
+    loader.start();
+    const setIntervalIndex = setInterval.mock.results.length;
+    const setTimeoutIndex = setTimeout.mock.results.length;
+    simulation.start();
+    const intervalId = setInterval.mock.results[setIntervalIndex].value;
+    const timeoutId = setTimeout.mock.results[setTimeoutIndex].value;
+    const progressCallsBeforeError = setProgress.mock.calls.length;
+
+    loader.error("Erreur de démonstration");
+
+    expect(simulation.active).toBe(false);
+    expect(clearInterval).toHaveBeenCalledWith(intervalId);
+    expect(clearTimeout).toHaveBeenCalledWith(timeoutId);
+    vi.advanceTimersByTime(8000);
+    expect(setProgress).toHaveBeenCalledTimes(progressCallsBeforeError);
+    expect(stop).not.toHaveBeenCalled();
+    expect(loader.dialog.classList.contains("lcl-modal--error")).toBe(true);
+    expect(document.querySelector('[role="alert"]').textContent).toContain("Erreur de démonstration");
     loader.destroy();
   });
 

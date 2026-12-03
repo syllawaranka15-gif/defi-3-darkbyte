@@ -102,7 +102,7 @@ try {
 | `warmGlowColor` | `string` | `#F27A24` | Couleur lumineuse du voyant |
 | `errorColor` | `string` | `#C62828` | Couleur de l'état d'erreur |
 | `textMutedColor` | `string` | `#5C4F42` | Couleur du texte secondaire |
-| `timeout` | `number` | `15000` | Délai sans progression avant erreur (`0` désactive) |
+| `timeout` | `number` | `0` | Délai sans progression avant erreur (`0` désactive) |
 | `cancellable` | `boolean` | `false` | Affiche « Annuler » et active Échap |
 | `errorMessage` | `string` | Message humoristique aléatoire | Message d'erreur par défaut |
 | `errorMessages` | `string[]` | Messages intégrés | Liste de messages d'erreur humoristiques |

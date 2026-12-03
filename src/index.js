@@ -610,7 +610,7 @@ export class CoffeeLoader {
   }
 
   finish(showDoneMessage) {
-    if (this.isFinishing) return this;
+    if (this.isFinishing || (showDoneMessage && this.errorState)) return this;
     this.clearTimers();
     this.removeConnectivityListeners();
     if (!this.overlay) return this;
@@ -644,7 +644,7 @@ export class CoffeeLoader {
     this.clearTimeoutTimers();
     if (!this.overlay || this.errorState || this.progress >= 100) return;
 
-    const timeout = Number(this.options.timeout ?? 15000);
+    const timeout = Number(this.options.timeout ?? 0);
     if (!Number.isFinite(timeout) || timeout <= 0) return;
 
     this.slowTimer = window.setTimeout(() => {

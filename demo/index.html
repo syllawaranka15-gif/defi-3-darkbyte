@@ -130,7 +130,7 @@ loader.stop();</code></pre>
                   <tr><th scope="row"><code>funnyMessages</code></th><td>boolean</td><td>false</td><td>Fait tourner des messages pendant l'attente.</td></tr>
                   <tr><th scope="row"><code>messages</code></th><td>string[]</td><td>Messages intégrés</td><td>Messages personnalisés si funnyMessages est activé.</td></tr>
                   <tr><th scope="row"><code>closeDelay</code></th><td>number</td><td>1800</td><td>Délai en ms avant la fermeture après stop().</td></tr>
-                  <tr><th scope="row"><code>timeout</code></th><td>number</td><td>15000</td><td>Délai d'attente en ms, ou 0 pour le désactiver.</td></tr>
+                  <tr><th scope="row"><code>timeout</code></th><td>number</td><td>0</td><td>Délai d'attente en ms, ou 0 pour le désactiver.</td></tr>
                   <tr><th scope="row"><code>cancellable</code></th><td>boolean</td><td>false</td><td>Affiche Annuler et autorise Échap.</td></tr>
                   <tr><th scope="row"><code>errorMessage</code></th><td>string</td><td>Message drôle aléatoire</td><td>Message d'erreur par défaut.</td></tr>
                   <tr><th scope="row"><code>slowMessage</code></th><td>string</td><td>Ça prend plus de temps que prévu…</td><td>Message à 70 % du timeout.</td></tr>
@@ -173,6 +173,7 @@ loader.stop();</code></pre>
 
   <script type="module">
     import { CoffeeLoader } from "../src/index.js";
+    import { createProgressSimulation } from "../demo/simulation.js";
 
     const launchButton = document.querySelector("#demo-launch");
     const progressInput = document.querySelector("#demo-progress");
@@ -186,8 +187,25 @@ loader.stop();</code></pre>
     const timeoutButton = document.querySelector("#demo-timeout");
     const offlineButton = document.querySelector("#demo-offline");
     let loader;
+    let simulation = null;
+
+    function stopSimulation() {
+      if (simulation) simulation.cancel();
+    }
+
+    function updateProgressDisplay(progress) {
+      progressInput.value = String(progress);
+      progressValue.textContent = `${progress} %`;
+    }
+
+    function startSimulation() {
+      if (!simulation || simulation.active) return;
+      loader.start();
+      simulation.start();
+    }
 
     function createLoader(overrides = {}) {
+      stopSimulation();
       if (loader) loader.destroy();
       loader = new CoffeeLoader({
         drink: drinkInput.value,
@@ -195,13 +213,26 @@ loader.stop();</code></pre>
         accentColor: accentInput.value,
         funnyMessages: true,
         cancellable: true,
+        timeout: 0,
+        onRetry: startSimulation,
+        onCancel: stopSimulation,
+        onError: stopSimulation,
         ...overrides,
+      });
+      simulation = createProgressSimulation({
+        setProgress: (progress) => loader.setProgress(progress),
+        stop: () => loader.stop(),
+        onProgress: updateProgressDisplay,
       });
     }
 
     createLoader();
-    launchButton.addEventListener("click", () => loader.start());
+    launchButton.addEventListener("click", () => {
+      createLoader();
+      startSimulation();
+    });
     progressInput.addEventListener("input", () => {
+      stopSimulation();
       const progress = Number(progressInput.value);
       progressValue.textContent = `${progress} %`;
       loader.setProgress(progress);
@@ -214,7 +245,7 @@ loader.stop();</code></pre>
       loader.start().error("Panne de démonstration : le café fait grève !");
     });
     timeoutButton.addEventListener("click", () => {
-      createLoader({ timeout: 2400 });
+      createLoader({ timeout: 3000 });
       loader.start();
     });
     offlineButton.addEventListener("click", () => {
